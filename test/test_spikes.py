@@ -9,6 +9,7 @@ Distributed under the BSD License
 
 from __future__ import print_function
 import numpy as np
+import pytest
 from numpy.testing import assert_allclose
 
 import pyspike as spk
@@ -50,6 +51,24 @@ def test_load_time_series():
         assert_allclose(spike_trains[n].spikes, spike_trains_check[n].spikes)
         assert_allclose(spike_trains[n].t_start, 0)
         assert_allclose(spike_trains[n].t_end, 4000)
+
+
+@pytest.mark.parametrize("data, expected, end", [
+    ("1 0 1\n", [[2.5, 3.5]], 3.5),
+    ("1\n0\n", [[2.5], []], 2.5),
+    ("1\n", [[2.5]], 2.5),
+])
+def test_load_time_series_single_train_or_bin(tmp_path, data, expected, end):
+    path = tmp_path / "time_series.txt"
+    path.write_text(data)
+    trains = spk.import_spike_trains_from_time_series(path, start_time=2,
+                                                     time_bin=0.5)
+
+    assert len(trains) == len(expected)
+    for train, times in zip(trains, expected):
+        assert_allclose(train.spikes, times)
+        assert train.t_start == 2
+        assert train.t_end == end
 
 
 def check_merged_spikes(merged_spikes, spike_trains):
