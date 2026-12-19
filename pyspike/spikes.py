@@ -68,16 +68,16 @@ def import_spike_trains_from_time_series(file_name, start_time, time_bin,
     one spike train.
 
     :param file_name: The name of the data file containing the time series.
-    :param edges: A pair (T_start, T_end) of values representing the
-                  start and end time of the spike train measurement
-                  or a single value representing the end time, the
-                  T_start is then assuemd as 0.
-    :param separator: The character used to seprate the values in the text file
+    :param start_time: Start of the recording.
+    :param time_bin: Duration of each time bin. Spikes are placed at the
+                     end of their bin.
+    :param separator: The character used to separate values in the text file.
     :param comment: Lines starting with this character are ignored.
 
     """
-    data = np.loadtxt(file_name, comments=comment, delimiter=separator)
-    time_points = start_time + time_bin + np.arange(len(data[0, :]))*time_bin
+    data = np.loadtxt(file_name, comments=comment, delimiter=separator,
+                      ndmin=2)
+    time_points = start_time + time_bin + np.arange(data.shape[1])*time_bin
     spike_trains = []
     for time_series in data:
         spike_trains.append(SpikeTrain(time_points[time_series > 0],
